@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#00d4ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="블로그 생성기">
+<meta name="description" content="부산 누수·방수 전문 블로그 SEO 제목 생성기">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>네이버 블로그 제목 생성기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --tag-bg: #1e3a5f;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(24px + var(--safe-top)) 16px calc(48px + var(--safe-bottom));
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding-top: 16px;
+  }
+
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.3;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* 설치 배너 */
+  .install-banner {
+    display: none;
+    max-width: 720px;
+    margin: 0 auto 16px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(0,212,255,0.15));
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .install-banner.show { display: flex; }
+
+  .install-banner-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .install-banner-text strong { color: var(--accent); }
+
+  .install-banner-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .install-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .tag-chip {
+    background: var(--tag-bg);
+    border: 1px solid #2a4a7f;
+    border-radius: 20px;
+    font-size: 12px;
+    padding: 6px 12px;
+    color: #93c5fd;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tag-chip:active, .tag-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  .input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .keyword-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 16px; /* iOS zoom 방지 */
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .keyword-input:focus { border-color: var(--accent); }
+  .keyword-input::placeholder { color: var(--muted); }
+
+  .selected-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 40px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    align-items: center;
+  }
+
+  .selected-tag {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: white;
+    border-radius: 20px;
+    font-size: 12px;
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .selected-tag span { font-size: 14px; line-height: 1; }
+  .selected-hint { color: var(--muted); font-size: 12px; }
+
+  .options-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .option-group label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .option-group select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 17px;
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .generate-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .loading-bar {
+    position: absolute;
+    bottom: 0;
+    left: -100%;
+    height: 3px;
+    width: 100%;
+    background: rgba(255,255,255,0.5);
+    animation: loadingSlide 1.5s ease-in-out infinite;
+  }
+
+  @keyframes loadingSlide {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.4s ease-out both;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+
+  .result-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .result-title:active { color: var(--accent); }
+
+  .result-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .meta-item {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .meta-value { font-size: 12px; color: var(--text); line-height: 1.5; }
+
+  .hashtags-box, .outline-box {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hashtags-label, .outline-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .hashtags-text {
+    font-size: 12px;
+    color: #86efac;
+    line-height: 1.8;
+    word-break: break-all;
+  }
+
+  .outline-text { font-size: 12px; color: var(--text); line-height: 2; }
+  .outline-text li { list-style: none; padding: 2px 0; border-bottom: 1px solid var(--border); }
+  .outline-text li:last-child { border-bottom: none; }
+
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: var(--muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    float: right;
+  }
+
+  .copy-btn:active, .copy-btn.copied {
+    border-color: var(--accent3);
+    color: var(--accent3);
+  }
+
+  .error-box {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    color: #fca5a5;
+    font-size: 13px;
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .empty-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 32px 0;
+    line-height: 2;
+  }
+
+  .clearfix::after { content: ''; display: table; clear: both; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  .strategy-accordion {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .acc-header {
+    padding: 16px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .acc-header:active { background: rgba(255,255,255,0.03); }
+
+  .acc-icon { color: var(--accent); font-size: 18px; transition: transform 0.3s; }
+  .acc-body { display: none; padding: 0 18px 16px; font-size: 13px; color: #94a3b8; line-height: 1.8; }
+  .acc-body.open { display: block; }
+  .acc-icon.open { transform: rotate(180deg); }
+
+  .strategy-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .strategy-item:last-child { border-bottom: none; }
+  .strategy-num { color: var(--accent); font-family: 'Space Mono', monospace; font-size: 12px; flex-shrink: 0; width: 24px; }
+  .strategy-text { font-size: 13px; color: #cbd5e1; }
+  .strategy-text strong { color: #fff; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tab-btn.active { background: var(--card); color: var(--accent); font-weight: 700; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .section-label { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; margin-bottom: 8px; }
+
+  @media (max-width: 480px) {
+    .options-row { grid-template-columns: 1fr; }
+    .result-meta { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 설치 유도 배너 (Android Chrome) -->
+<div class="install-banner" id="installBanner">
+  <div class="install-banner-text">
+    <strong>📲 앱으로 설치하기</strong><br>홈 화면에 추가하면 앱처럼 사용 가능합니다
+  </div>
+  <button class="install-banner-btn" id="installBtn">설치</button>
+  <button class="install-close" onclick="closeInstallBanner()">×</button>
+</div>
+
+<div class="header">
+  <div class="badge">AI POWERED · SEO OPTIMIZER</div>
+  <h1>네이버 블로그<br>제목 생성기</h1>
+  <p>키워드 2~3개로 상위노출 최적화 제목을 생성합니다<br>부산 누수·방수 전문 블로그에 최적화</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('generator', event)">✏️ 제목 생성기</button>
+  <button class="tab-btn" onclick="switchTab('strategy', event)">📊 상위노출 전략</button>
+</div>
+
+<!-- GENERATOR TAB -->
+<div id="tab-generator" class="tab-content active">
+  <div class="card">
+    <div class="card-title">인기 태그 빠른 선택</div>
+    <div class="section-label">클릭하여 키워드 선택 (최대 3개)</div>
+    <div class="tag-grid" id="popularTags"></div>
+    <hr class="divider">
+    <div class="card-title">직접 키워드 입력</div>
+    <div class="input-row">
+      <input class="keyword-input" id="manualInput" placeholder="키워드 직접 입력 후 Enter" onkeydown="handleManualInput(event)">
+    </div>
+    <div class="section-label">선택된 키워드</div>
+    <div class="selected-tags" id="selectedTags">
+      <span class="selected-hint">태그를 클릭하거나 직접 입력하세요</span>
+    </div>
+    <hr class="divider">
+    <div class="options-row">
+      <div class="option-group">
+        <label>글 유형</label>
+        <select id="postType">
+          <option value="정보형">정보형 (원인·해결)</option>
+          <option value="후기형">현장 후기형</option>
+          <option value="가이드형">단계별 가이드</option>
+          <option value="비교형">비교·선택 가이드</option>
+          <option value="긴급형">긴급·응급 처리</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <label>타겟 지역</label>
+        <select id="targetArea">
+          <option value="부산">부산 전체</option>
+          <option value="해운대">해운대</option>
+          <option value="연산동">연산동</option>
+          <option value="대연동">대연동</option>
+          <option value="용호동">용호동</option>
+          <option value="남구">부산 남구</option>
+          <option value="">지역 없음</option>
+        </select>
+      </div>
+    </div>
+    <button class="generate-btn" id="generateBtn" onclick="generateTitles()">
+      🚀 제목 3개 + 해시태그 + 본문구조 생성
+    </button>
+  </div>
+
+  <div id="resultsContainer">
+    <div class="empty-hint">
+      키워드를 선택하고 생성 버튼을 눌러보세요<br>
+      <span style="font-size:11px; color:#475569">AI가 SEO 최적화된 제목 3개와 해시태그를 생성합니다</span>
+    </div>
+  </div>
+</div>
+
+<!-- STRATEGY TAB -->
+<div id="tab-strategy" class="tab-content">
+  <div class="card">
+    <div class="card-title">블로그 현황 분석</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+      <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:22px;font-weight:900;color:var(--accent)">50~80</div>
+        <div style="font-size:11px;color:var(--muted)">일 방문자</div>
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:22px;font-weight:900;color:var(--accent2)">100+</div>
+        <div style="font-size:11px;color:var(--muted)">활성 태그</div>
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center">
+        <div style="font-size:22px;font-weight:900;color:var(--accent3)">지역특화</div>
+        <div style="font-size:11px;color:var(--muted)">부산 누수 전문</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strategy-accordion">
+    <div class="acc-header" onclick="toggleAcc(this)">📌 상위노출 제목 구조 공식<span class="acc-icon">▼</span></div>
+    <div class="acc-body">
+      <div class="strategy-item"><span class="strategy-num">①</span><div class="strategy-text"><strong>[지역+증상+해결]</strong> — "부산 욕실 천장 누수, 원인부터 수리까지"</div></div>
+      <div class="strategy-item"><span class="strategy-num">②</span><div class="strategy-text"><strong>[숫자+리스트]</strong> — "아파트 누수 원인 5가지와 대처법"</div></div>
+      <div class="strategy-item"><span class="strategy-num">③</span><div class="strategy-text"><strong>[의문문형]</strong> — "아랫집 천장에 물이 새요? 즉시 해결 방법"</div></div>
+      <div class="strategy-item"><span class="strategy-num">④</span><div class="strategy-text"><strong>[비용 포함]</strong> — "욕실 방수 공사 비용 얼마? 부산 견적 공개"</div></div>
+      <div class="strategy-item"><span class="strategy-num">⑤</span><div class="strategy-text"><strong>[보험 연계]</strong> — "누수 보험 처리, 일상배상책임보험으로 해결"</div></div>
+    </div>
+  </div>
+
+  <div class="strategy-accordion">
+    <div class="acc-header" onclick="toggleAcc(this)">🎯 키워드 그룹별 공략 전략<span class="acc-icon">▼</span></div>
+    <div class="acc-body">
+      <div class="strategy-item"><span class="strategy-num">A</span><div class="strategy-text"><strong>핵심 고볼륨 (주 1회)</strong>: 부산누수, 아파트누수, 욕실누수</div></div>
+      <div class="strategy-item"><span class="strategy-num">B</span><div class="strategy-text"><strong>지역 롱테일 (주 2회)</strong>: 해운대누수, 대연동누수, 남구누수</div></div>
+      <div class="strategy-item"><span class="strategy-num">C</span><div class="strategy-text"><strong>증상형 키워드</strong>: 천장누수, 아랫집천장누수, 곰팡이제거</div></div>
+      <div class="strategy-item"><span class="strategy-num">D</span><div class="strategy-text"><strong>서비스 연계</strong>: 누수보험처리, 누수탐지비용, 방수공사비용</div></div>
+    </div>
+  </div>
+
+  <div class="strategy-accordion">
+    <div class="acc-header" onclick="toggleAcc(this)">📅 주간 콘텐츠 발행 계획<span class="acc-icon">▼</span></div>
+    <div class="acc-body">
+      <div class="strategy-item"><span class="strategy-num">월</span><div class="strategy-text"><strong>현장 후기글</strong> — 시공 사례 + 사진, 지역명+증상 키워드</div></div>
+      <div class="strategy-item"><span class="strategy-num">수</span><div class="strategy-text"><strong>정보형 글</strong> — 누수 원인/구조, 롱테일 키워드, FAQ 섹션</div></div>
+      <div class="strategy-item"><span class="strategy-num">금</span><div class="strategy-text"><strong>비용/보험 가이드</strong> — 가격 투명 공개 + 누수보험처리 키워드</div></div>
+      <div class="strategy-item"><span class="strategy-num">일</span><div class="strategy-text"><strong>긴급처리 가이드</strong> — 행동형 글, 전화 CTA 강화</div></div>
+    </div>
+  </div>
+
+  <div class="strategy-accordion">
+    <div class="acc-header" onclick="toggleAcc(this)">✅ 네이버 상위노출 체크리스트<span class="acc-icon">▼</span></div>
+    <div class="acc-body">
+      <div class="strategy-item"><span class="strategy-num">□</span><div class="strategy-text"><strong>핵심 키워드</strong> 제목 첫 10자 이내 배치</div></div>
+      <div class="strategy-item"><span class="strategy-num">□</span><div class="strategy-text"><strong>본문 1,800자 이상</strong> (2,000~2,200자 최적)</div></div>
+      <div class="strategy-item"><span class="strategy-num">□</span><div class="strategy-text"><strong>현장 사진 5장 이상</strong> — 직접 찍은 사진 우선</div></div>
+      <div class="strategy-item"><span class="strategy-num">□</span><div class="strategy-text"><strong>해시태그 20~25개</strong> 중소형 키워드 중심</div></div>
+      <div class="strategy-item"><span class="strategy-num">□</span><div class="strategy-text"><strong>발행 후 3일 이내</strong> 댓글·공감 5개 이상 확보</div></div>
+      <div class="strategy-item"><span class="strategy-num">□</span><div class="strategy-text"><strong>전화번호/카카오채널</strong> 상·중·하단 각 1회 삽입</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// PWA 설치 프롬프트
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+function closeInstallBanner() {
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+// Service Worker 등록
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// ── 앱 로직 ──────────────────────────────────────────
+const POPULAR_TAGS = [
+  '아파트누수','부산누수','욕실누수','천장누수','누수탐지',
+  '층간누수','아랫집누수','방수공사','곰팡이제거','석고보드교체',
+  '욕실방수','배관누수','누수보험처리','해운대누수','누수피해복구',
+  '분배기누수','보일러누수','창틀누수','베란다누수','욕조누수',
+  '외벽누수','빗물누수','온수배관누수','누수탐지비용','욕실방수비용'
+];
+
+let selectedKeywords = [];
+
+function renderTags() {
+  const grid = document.getElementById('popularTags');
+  grid.innerHTML = POPULAR_TAGS.map(tag =>
+    `<div class="tag-chip ${selectedKeywords.includes(tag) ? 'active' : ''}" onclick="toggleTag('${tag}')">${tag}</div>`
+  ).join('');
+}
+
+function renderSelected() {
+  const box = document.getElementById('selectedTags');
+  if (selectedKeywords.length === 0) {
+    box.innerHTML = '<span class="selected-hint">태그를 클릭하거나 직접 입력하세요</span>';
+  } else {
+    box.innerHTML = selectedKeywords.map(kw =>
+      `<div class="selected-tag" onclick="removeTag('${kw}')">${kw} <span>×</span></div>`
+    ).join('');
+  }
+}
+
+function toggleTag(tag) {
+  if (selectedKeywords.includes(tag)) { removeTag(tag); return; }
+  if (selectedKeywords.length >= 3) { alert('키워드는 최대 3개까지 선택할 수 있습니다.'); return; }
+  selectedKeywords.push(tag);
+  renderTags(); renderSelected();
+}
+
+function removeTag(tag) {
+  selectedKeywords = selectedKeywords.filter(k => k !== tag);
+  renderTags(); renderSelected();
+}
+
+function handleManualInput(e) {
+  if (e.key !== 'Enter') return;
+  const val = e.target.value.trim();
+  if (!val) return;
+  if (selectedKeywords.length >= 3) { alert('최대 3개까지 선택 가능합니다.'); return; }
+  if (!selectedKeywords.includes(val)) { selectedKeywords.push(val); renderTags(); renderSelected(); }
+  e.target.value = '';
+}
+
+async function generateTitles() {
+  if (selectedKeywords.length === 0) { alert('키워드를 최소 1개 이상 선택해주세요.'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.innerHTML = '⏳ AI가 생성 중입니다... <div class="loading-bar"></div>';
+
+  const postType = document.getElementById('postType').value;
+  const area = document.getElementById('targetArea').value;
+  const kws = selectedKeywords.join(', ');
+
+  const prompt = `당신은 네이버 블로그 SEO 전문가입니다. 부산 누수·방수 전문 업체 블로그를 운영 중입니다.
+
+키워드: ${kws}
+글 유형: ${postType}
+타겟 지역: ${area || '전국'}
+
+다음 JSON 형식으로 정확히 응답하세요. JSON 외 다른 텍스트는 절대 포함하지 마세요:
+
+{
+  "titles": [
+    {
+      "title": "제목1 (주요키워드 포함, 25자 내외, 클릭욕구 유발)",
+      "reason": "이 제목이 상위노출에 유리한 이유 한 줄",
+      "seoScore": "상/중/하",
+      "targetIntent": "검색 의도 설명",
+      "outline": ["H2: 소제목1", "H2: 소제목2", "H2: 소제목3", "H2: 소제목4"],
+      "hashtags": "#태그1 #태그2 ... #태그20"
+    },
+    { "title": "제목2", "reason": "이유", "seoScore": "상/중/하", "targetIntent": "검색 의도", "outline": ["H2: 소제목1","H2: 소제목2","H2: 소제목3","H2: 소제목4"], "hashtags": "#태그들..." },
+    { "title": "제목3", "reason": "이유", "seoScore": "상/중/하", "targetIntent": "검색 의도", "outline": ["H2: 소제목1","H2: 소제목2","H2: 소제목3","H2: 소제목4"], "hashtags": "#태그들..." }
+  ]
+}
+
+규칙:
+- 제목에 반드시 ${area ? area + ' ' : ''}지역명과 핵심 키워드 포함
+- 각 제목은 완전히 다른 구조와 접근 방식 사용
+- 해시태그는 중소형 롱테일 키워드 중심, 20개 이상
+- 해시태그에 반드시 부산 관련 지역 키워드 포함`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(i => i.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    renderResults(JSON.parse(clean).titles);
+  } catch (err) {
+    document.getElementById('resultsContainer').innerHTML =
+      `<div class="error-box">오류가 발생했습니다. 잠시 후 다시 시도해주세요.<br><small>${err.message}</small></div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '🚀 제목 3개 + 해시태그 + 본문구조 생성';
+}
+
+function renderResults(titles) {
+  const container = document.getElementById('resultsContainer');
+  container.innerHTML = titles.map((t, i) => `
+    <div class="result-card" style="animation-delay:${i * 0.1}s">
+      <div class="result-num">TITLE ${i + 1} · SEO ${t.seoScore || '높음'}</div>
+      <div class="result-title" onclick="copyText('${escQ(t.title)}', this)">${t.title}</div>
+      <div class="result-meta">
+        <div class="meta-item"><div class="meta-label">상위노출 포인트</div><div class="meta-value">${t.reason}</div></div>
+        <div class="meta-item"><div class="meta-label">검색 의도</div><div class="meta-value">${t.targetIntent}</div></div>
+      </div>
+      <div class="outline-box">
+        <div class="outline-label">📋 본문 구조</div>
+        <ul class="outline-text">${(t.outline||[]).map(o=>`<li>${o}</li>`).join('')}</ul>
+      </div>
+      <div class="hashtags-box">
+        <div class="hashtags-label">🏷 해시태그</div>
+        <div class="hashtags-text" id="ht-${i}">${t.hashtags}</div>
+      </div>
+      <div class="clearfix">
+        <button class="copy-btn" onclick="copyHashtags(${i}, this)">📋 해시태그 복사</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyText(text, el) {
+  navigator.clipboard.writeText(text).then(() => {
+    el.style.color = 'var(--accent3)';
+    setTimeout(() => el.style.color = '', 1500);
+  });
+}
+
+function copyHashtags(idx, btn) {
+  navigator.clipboard.writeText(document.getElementById('ht-'+idx).textContent).then(() => {
+    btn.classList.add('copied'); btn.textContent = '✅ 복사됨';
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = '📋 해시태그 복사'; }, 2000);
+  });
+}
+
+function escQ(s) { return s.replace(/'/g,"\\'").replace(/"/g,'\\"'); }
+
+function switchTab(name, event) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleAcc(header) {
+  header.nextElementSibling.classList.toggle('open');
+  header.querySelector('.acc-icon').classList.toggle('open');
+}
+
+renderTags();
+renderSelected();
+</script>
+</body>
+</html>
