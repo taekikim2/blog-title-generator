@@ -1,9 +1,5 @@
 const CACHE_NAME = 'blog-generator-v1';
-const ASSETS = [
-  '/',
-  '/index.html',
-  'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap'
-];
+const ASSETS = ['/blog-title-generator/', '/blog-title-generator/index.html', ...];
 
 self.addEventListener('install', e => {
   e.waitUntil(
